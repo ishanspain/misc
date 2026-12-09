@@ -93,8 +93,12 @@ function drawCode(modules, style) {
   </svg>`);
 }
 
-for (const [store, url] of Object.entries(stores)) {
-  const outputDir = join(directory, store);
+const appLink = process.argv.includes("--app-link");
+const destinations = appLink ? { "app-link": "https://app.printcampus.in/app" } : stores;
+const outputRoot = appLink ? join(directory, "..") : directory;
+
+for (const [destination, url] of Object.entries(destinations)) {
+  const outputDir = join(outputRoot, destination);
   await mkdir(outputDir, { recursive: true });
 
   const { modules } = QRCode.create(url, { errorCorrectionLevel: "H" });
@@ -105,7 +109,7 @@ for (const [store, url] of Object.entries(stores)) {
   }).png().toBuffer();
 
   for (const [name, style] of Object.entries(styles)) {
-    const output = join(outputDir, `print-campus-${store}-${name}.png`);
+    const output = join(outputDir, `print-campus-${destination}-${name}.png`);
     await sharp(drawCode(modules, style))
       .composite([{ input: logo, gravity: "centre" }])
       .png()
